@@ -3,7 +3,6 @@ scrollUpButton()
 function scrollUpButton() {
   var body = document.querySelector('body');
   var button = document.createElement('div');
-  var offset = (document.querySelector('body').clientWidth - document.querySelector('main').clientWidth) / 2;
   window.showScrollUp = false
 
   button.id = 'scroll-up-button'
@@ -12,7 +11,7 @@ function scrollUpButton() {
     width: "40px",
     height: "40px",
     bottom: "30px",
-    right: `${offset + 30}px`,
+    right: `${rightOffset()}px`,
     color: "#333333 !important",
     opacity: 0,
     cursor: 'pointer',
@@ -36,6 +35,10 @@ function scrollUpButton() {
 
   body.append(button)
 
+  window.addEventListener("resize", () => {
+    css(button, { right: `${rightOffset()}px` })
+  })
+
   document.addEventListener("scroll", () => {
     if (window.scrollY > window.innerHeight && !window.showScrollUp) {
       var el = document.getElementById('scroll-up-button');
@@ -49,6 +52,15 @@ function scrollUpButton() {
       setTimeout(() => css(el, { visibility: 'hidden' }), 300)
     }
   });
+}
+
+// Line the button up with the right edge of the page content. Not every
+// template renders a <main> (e.g. the 404 page and custom content pages),
+// so fall back to the page container, then to the viewport edge.
+function rightOffset() {
+  var content = document.querySelector('main') || document.querySelector('.container');
+  var offset = content ? (document.querySelector('body').clientWidth - content.clientWidth) / 2 : 0;
+  return offset + 30;
 }
 
 function css(element, style) {
